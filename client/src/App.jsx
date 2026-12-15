@@ -19,11 +19,13 @@ import { apiRequest } from './api.js';
 export default function App() {
   const { user, patient, loading, isNurse } = useAuth();
 
+  const getTodayStr = () => new Date().toLocaleDateString('en-CA');
+
   // Active view: 'today' | 'charts' | 'weekly' | 'nurse-log'
   const [activeTab, setActiveTab] = useState('today');
 
-  // Active selected date (defaults to today 2026-11-17 per seed / PRD anchor)
-  const [selectedDate, setSelectedDate] = useState('2026-11-17');
+  // Active selected date (defaults to current calendar day in local timezone)
+  const [selectedDate, setSelectedDate] = useState(() => getTodayStr());
 
   // Day data
   const [dayData, setDayData] = useState(null);
@@ -82,7 +84,7 @@ export default function App() {
     return <HeroSignIn />;
   }
 
-  const isSameDay = selectedDate === '2026-11-17' || selectedDate === new Date().toISOString().substring(0, 10);
+  const isSameDay = selectedDate === getTodayStr();
 
   const handleDeleteEntry = async (entry) => {
     if (!confirm('Are you sure you want to remove this entry? An audit record will be logged.')) return;

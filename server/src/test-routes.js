@@ -63,8 +63,11 @@ const server = app.listen(5099, async () => {
     });
     console.log('3. Family Write Security Gate:', forbiddenWrite.status, '(Expect 403)');
 
+    const todayStr = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+    const monthStr = todayStr.substring(0, 7);
+
     // 4. Day View
-    const dayRes = await fetch(`${base}/patients/patient_kamla_01/day/2026-11-17`, {
+    const dayRes = await fetch(`${base}/patients/patient_kamla_01/day/${todayStr}`, {
       headers: { 'Authorization': `Bearer ${famData.token}` }
     });
     const dayData = await dayRes.json();
@@ -72,7 +75,7 @@ const server = app.listen(5099, async () => {
     console.log('   Total entries today:', dayData.entries?.length, '| Out of range:', dayData.stats?.outOfRangeCount);
 
     // 5. Calendar
-    const calRes = await fetch(`${base}/patients/patient_kamla_01/calendar?month=2026-11`, {
+    const calRes = await fetch(`${base}/patients/patient_kamla_01/calendar?month=${monthStr}`, {
       headers: { 'Authorization': `Bearer ${famData.token}` }
     });
     const calData = await calRes.json();
@@ -86,7 +89,7 @@ const server = app.listen(5099, async () => {
     console.log('6. Vitals 7 Days Points - BP:', vitalsData.series?.bloodPressure?.length, 'Pulse:', vitalsData.series?.pulse?.length);
 
     // 7. Weekly Metrics
-    const weeklyRes = await fetch(`${base}/patients/patient_kamla_01/weekly?weekOf=2026-11-17`, {
+    const weeklyRes = await fetch(`${base}/patients/patient_kamla_01/weekly?weekOf=${todayStr}`, {
       headers: { 'Authorization': `Bearer ${famData.token}` }
     });
     const weeklyData = await weeklyRes.json();

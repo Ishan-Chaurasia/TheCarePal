@@ -16,6 +16,8 @@ async function testEmailAlertSystem() {
   const { token, user } = await loginRes.json();
   console.log('1. Nurse authenticated:', user.name);
 
+  const todayStr = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+
   // 2. Nurse logs a High Blood Pressure reading (Systolic 162 / Diastolic 98 mmHg)
   console.log('2. Nurse logging high blood pressure: 162/98 mmHg (Normal: 90-139 / 60-89)...');
   const bpRes = await fetch(`${base}/patients/patient_kamla_01/entries`, {
@@ -26,7 +28,7 @@ async function testEmailAlertSystem() {
     },
     body: JSON.stringify({
       kind: 'vital',
-      day: '2026-11-17',
+      day: todayStr,
       time: '16:00',
       data: {
         vitalType: 'bloodPressure',
@@ -54,7 +56,7 @@ async function testEmailAlertSystem() {
     },
     body: JSON.stringify({
       kind: 'medicine',
-      day: '2026-11-17',
+      day: todayStr,
       time: '16:05',
       data: {
         scheduleId: 'sched_metf_test',

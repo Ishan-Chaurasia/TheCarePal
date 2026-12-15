@@ -4,27 +4,36 @@ import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, AlertCircle } from
 export default function WeekStrip({ selectedDate, onSelectDate, calendarMap = {} }) {
   const [showCalendarModal, setShowCalendarModal] = useState(false);
 
-  // Derive Monday of the current selected date's week
-  const curr = new Date(selectedDate + 'T00:00:00');
+  // Derive Monday of the current selected date's week (noon anchor prevents TZ day-shift)
+  const curr = new Date(selectedDate + 'T12:00:00');
   const dayOfWeek = curr.getDay(); // 0 is Sunday
   const diffToMonday = curr.getDate() - dayOfWeek + (dayOfWeek === 0 ? -6 : 1);
-  const monday = new Date(curr.setDate(diffToMonday));
+  const monday = new Date(curr);
+  monday.setDate(diffToMonday);
 
   const weekDays = [];
   for (let i = 0; i < 7; i++) {
     const d = new Date(monday);
     d.setDate(monday.getDate() + i);
-    const iso = d.toISOString().substring(0, 10);
+    const iso = d.toLocaleDateString('en-CA');
     const dayName = d.toLocaleDateString('en-US', { weekday: 'short' });
     const dayNum = d.getDate();
     weekDays.push({ iso, dayName, dayNum });
   }
 
   const shiftWeek = (deltaDays) => {
-    const d = new Date(selectedDate + 'T00:00:00');
+    const d = new Date(selectedDate + 'T12:00:00');
     d.setDate(d.getDate() + deltaDays);
-    onSelectDate(d.toISOString().substring(0, 10));
+    onSelectDate(d.toLocaleDateString('en-CA'));
   };
+
+  const loggedDates = Object.keys(calendarMap).sort();
+  const rangeStart = loggedDates[0]
+    ? new Date(loggedDates[0] + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+    : 'Recent';
+  const rangeEnd = loggedDates.length > 0
+    ? new Date(loggedDates[loggedDates.length - 1] + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+    : '';
 
   return (
     <div className="w-full bg-[#F1F3F2] border-b border-[#D9D3CA] py-3 px-4 sm:px-6">
@@ -122,7 +131,7 @@ export default function WeekStrip({ selectedDate, onSelectDate, calendarMap = {}
 
             <div className="py-4">
               <p className="text-xs text-[#7A7268] mb-3">
-                Showing 45 days of seeded synthetic clinical history (Oct 4 – Nov 17, 2026).
+                Showing {loggedDates.length || 45} days of synthetic clinical history{rangeEnd ? ` (${rangeStart} – ${rangeEnd})` : ''}.
               </p>
               <div className="max-h-72 overflow-y-auto space-y-1 pr-1">
                 {Object.keys(calendarMap)

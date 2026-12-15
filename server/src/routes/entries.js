@@ -5,6 +5,8 @@ import { EntryModel, EntryAuditModel, AlertModel } from '../models/index.js';
 import { checkVitalOutOfRange } from '../utils/vitalRanges.js';
 import { sendAlertEmail } from '../utils/mailer.js';
 
+const getTodayIST = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+
 const router = express.Router();
 
 // Validation schema for entry creation
@@ -40,7 +42,7 @@ router.post('/:id/entries', requireAuth, requireRole(['nurse']), requirePatientA
     const { kind, data, clientId, photos } = parse.data;
     const now = new Date();
     const at = parse.data.at || now.toISOString();
-    const day = parse.data.day || at.substring(0, 10);
+    const day = parse.data.day || getTodayIST();
     const time = parse.data.time || at.substring(11, 16);
 
     // De-duplication check for offline sync (clientId)
@@ -136,7 +138,7 @@ router.patch('/:id/entries/:entryId', requireAuth, requireRole(['nurse']), requi
       return res.status(403).json({ code: 'FORBIDDEN', message: 'You can only edit entries you authored.' });
     }
 
-    const today = new Date().toISOString().substring(0, 10);
+    const today = getTodayIST();
     if (existing.day !== today) {
       return res.status(403).json({
         code: 'EDIT_EXPIRED',
@@ -198,7 +200,7 @@ router.delete('/:id/entries/:entryId', requireAuth, requireRole(['nurse']), requ
       return res.status(403).json({ code: 'FORBIDDEN', message: 'You can only delete entries you authored.' });
     }
 
-    const today = new Date().toISOString().substring(0, 10);
+    const today = getTodayIST();
     if (existing.day !== today) {
       return res.status(403).json({
         code: 'DELETE_EXPIRED',

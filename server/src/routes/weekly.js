@@ -4,18 +4,19 @@ import { EntryModel, MedicineScheduleModel } from '../models/index.js';
 
 const router = express.Router();
 
-// Helper to get 7 days of a week starting from Monday or given date
+// Helper to get 7 days of a week starting from Monday or given date (UTC noon prevents TZ day-shift)
 function getWeekDateRange(startDateStr) {
-  const d = new Date(startDateStr);
+  const d = new Date(startDateStr + 'T12:00:00Z');
   // Find Monday of this week
-  const day = d.getDay();
-  const diff = d.getDate() - day + (day === 0 ? -6 : 1);
-  const monday = new Date(d.setDate(diff));
+  const day = d.getUTCDay();
+  const diff = d.getUTCDate() - day + (day === 0 ? -6 : 1);
+  const monday = new Date(d);
+  monday.setUTCDate(diff);
 
   const dates = [];
   for (let i = 0; i < 7; i++) {
     const cur = new Date(monday);
-    cur.setDate(monday.getDate() + i);
+    cur.setUTCDate(monday.getUTCDate() + i);
     dates.push(cur.toISOString().substring(0, 10));
   }
   return dates;

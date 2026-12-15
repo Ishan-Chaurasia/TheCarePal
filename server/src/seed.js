@@ -115,13 +115,12 @@ export async function runSeed() {
   }
 
   // 5. Generate 45 Days of Synthetic Clinical History
-  // Anchor date: 2026-11-17 (Tuesday)
-  const anchorDate = new Date('2026-11-17T12:00:00+05:30');
+  // Anchor date: 2026-12-16 (45-day window: Nov 2 – Dec 16, 2026)
+  const anchorDate = new Date('2026-12-16T12:00:00+05:30');
   const allEntries = [];
 
   for (let offset = 44; offset >= 0; offset--) {
-    const curDate = new Date(anchorDate);
-    curDate.setDate(anchorDate.getDate() - offset);
+    const curDate = new Date(anchorDate.getTime() - offset * 24 * 60 * 60 * 1000);
     const dayStr = curDate.toISOString().substring(0, 10);
     const isToday = (offset === 0);
 
